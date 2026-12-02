@@ -106,22 +106,24 @@ own Harmony build. Run it under Mono, not .NET 8 — Harmony 2.4.2's MonoMod det
 * Machine translation quality applies; text is translated per run, so context is per line.
 * Translation is displayed, never stored, so search filters and item identities still use the original
   strings.
-* Requires the game's text layer (`TMP_Text`) as it exists in Probably Stolen 1.0.0.16.
+* Requires the game's text layer (`TMP_Text`) and Unity IMGUI as they exist in Probably Stolen 1.0.0.16.
 
 ## Changelog
 
-**1.3** — three changes aimed at text that stays untranslated. Only *editable* input fields are skipped
-now, so read-only text areas (a common way to render a scrollable report) get translated. The length
-cap for a single string went from 20k to 60k characters, so a panel holding a whole night's log is no
-longer rejected outright. And a troubleshooting setting, "Log skipped text", writes one line per
-string the mod deliberately leaves alone, with the reason — the fastest way to find out why a specific
-panel is not translated.
+**1.2** — covers the text that was still getting through.
 
-**1.2** — stops sending identifiers to the translator. Mod ids and keys (`readable_mod_menu`,
-`local.moduleforge`, `v1.0.5`) are ASCII with no spaces, so with a non-Latin game language they looked
-foreign, were sent with everything else, and came back unchanged into the cache. They are now skipped.
-The "Google returned the text unchanged" warning also waits for three consecutive unchanged batches
-instead of one, because a single batch of names or identifiers is normal.
+* **IMGUI interfaces are translated.** Some mods draw their UI with `GUI.Label`/`GUI.Button`/`GUI.Box`
+  instead of TextMeshPro — Station Economy's tablet issues around a thousand `GUI.Label` calls — and none
+  of that text passes through TMP, so it was invisible to the mod. Those calls are now patched too.
+* Only *editable* input fields are skipped, so read-only text areas get translated.
+* The per-string length cap went from 20k to 60k characters, so a panel holding a whole night of log
+  lines is not rejected outright.
+* Mod ids and keys (`readable_mod_menu`, `v1.0.5`) are no longer sent: with a non-Latin game language
+  they looked foreign, came back unchanged, and only filled the cache.
+* The "Google returned the text unchanged" warning waits for three consecutive unchanged batches, since
+  one batch of names or identifiers is normal.
+* New troubleshooting setting, "Log skipped text": one log line per string the mod deliberately leaves
+  alone, with the reason.
 
 **1.1** — added support for mods that add new locales. The target script is now recognised for Greek,
 Armenian, Hebrew, Arabic, Devanagari, Bengali, Gurmukhi, Gujarati, Tamil, Telugu, Kannada, Malayalam,

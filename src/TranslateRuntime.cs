@@ -128,6 +128,20 @@ namespace BabelFish
         /// <summary>Called from the TMP text patches. Returns the text to actually display.</summary>
         internal string Translate(TMP_Text label, string value)
         {
+            return TranslateFor(value, label, false);
+        }
+
+        /// <summary>
+        /// Called from the IMGUI patches (GUI.Label/Button/Box). Plain text, so no rich-text reconstruction and
+        /// no waiting list: IMGUI redraws every frame, so a translation that arrives later shows up by itself.
+        /// </summary>
+        internal string TranslateGui(string value)
+        {
+            return TranslateFor(value, null, true);
+        }
+
+        private string TranslateFor(string value, TMP_Text label, bool plain)
+        {
             if (disposed || !localeKnown) return Skip("not-ready", value);
             if (string.IsNullOrEmpty(value) || value.Length < 2 || value.Length > 60000) return Skip("length", value);
             if (ModEntry.Enabled == null || !ModEntry.Enabled.Value) return Skip("disabled", value);
@@ -136,7 +150,9 @@ namespace BabelFish
             if (label != null && ModEntry.SkipInputs != null && ModEntry.SkipInputs.Value && IsEditableInput(label)) return Skip("input", value);
 
             MissingFlag flag = new MissingFlag();
-            string result = RichText.Translate(value, run => TranslateRun(run, flag));
+            string result = plain
+                ? TranslateRun(value, flag, true)
+                : RichText.Translate(value, run => TranslateRun(run, flag, false));
             if (flag.Value)
             {
                 if (label != null) Remember(label, value);
@@ -162,7 +178,7 @@ namespace BabelFish
             return flat.Length <= 90 ? flat : flat.Substring(0, 90) + "...";
         }
 
-        private string TranslateRun(string run, MissingFlag flag)
+        private string TranslateRun(string run, MissingFlag flag, bool plain)
         {
             if (run.Length == 0) return run;
             int start = 0;
@@ -177,7 +193,13 @@ namespace BabelFish
 
             string translated = TranslateCore(core, flag);
             if (translated == null || translated == core) return run;
-            return run.Substring(0, start) + Escape(translated) + run.Substring(end);
+            return run.Substring(0, start) + (plain ? Sanitize(translated) : Escape(translated)) + run.Substring(end);
+        }
+
+        /// <summary>IMGUI renders markup literally, so a stray angle bracket is replaced instead of wrapped.</summary>
+        private static string Sanitize(string text)
+        {
+            return text.IndexOf('<') < 0 ? text : text.Replace('<', '\uFF1C');
         }
 
         private string TranslateCore(string core, MissingFlag flag)
