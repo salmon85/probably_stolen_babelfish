@@ -68,6 +68,8 @@ namespace BabelFish
 
         private int identityBatches;
 
+        private int diagnosticsBudget = 300;
+
         private int revision;
 
         private int appliedRevision = -1;
@@ -126,12 +128,12 @@ namespace BabelFish
         /// <summary>Called from the TMP text patches. Returns the text to actually display.</summary>
         internal string Translate(TMP_Text label, string value)
         {
-            if (disposed || !localeKnown) return value;
-            if (string.IsNullOrEmpty(value) || value.Length < 2 || value.Length > 20000) return value;
-            if (ModEntry.Enabled == null || !ModEntry.Enabled.Value) return value;
-            if (Time.realtimeSinceStartup < WarmupSeconds) return value;
-            if (!ScriptDetect.MightBeForeign(value, targetScript)) return value;
-            if (label != null && ModEntry.SkipInputs != null && ModEntry.SkipInputs.Value && IsInputField(label)) return value;
+            if (disposed || !localeKnown) return Skip("not-ready", value);
+            if (string.IsNullOrEmpty(value) || value.Length < 2 || value.Length > 60000) return Skip("length", value);
+            if (ModEntry.Enabled == null || !ModEntry.Enabled.Value) return Skip("disabled", value);
+            if (Time.realtimeSinceStartup < WarmupSeconds) return Skip("warmup", value);
+            if (!ScriptDetect.MightBeForeign(value, targetScript)) return Skip("script", value);
+            if (label != null && ModEntry.SkipInputs != null && ModEntry.SkipInputs.Value && IsEditableInput(label)) return Skip("input", value);
 
             MissingFlag flag = new MissingFlag();
             string result = RichText.Translate(value, run => TranslateRun(run, flag));
@@ -141,6 +143,23 @@ namespace BabelFish
                 return value;
             }
             return result;
+        }
+
+        /// <summary>Diagnostics hook: records why a string was passed through untouched.</summary>
+        private string Skip(string reason, string value)
+        {
+            if (ModEntry.Diagnostics == null || !ModEntry.Diagnostics.Value) return value;
+            if (diagnosticsBudget <= 0) return value;
+            diagnosticsBudget--;
+            Log?.Log("skip(" + reason + ") " + Shorten(value));
+            return value;
+        }
+
+        private static string Shorten(string text)
+        {
+            if (text == null) return "null";
+            string flat = text.Replace("\r", "\\r").Replace("\n", "\\n");
+            return flat.Length <= 90 ? flat : flat.Substring(0, 90) + "...";
         }
 
         private string TranslateRun(string run, MissingFlag flag)
@@ -207,11 +226,12 @@ namespace BabelFish
             return text.IndexOf('<') < 0 ? text : "<noparse>" + text + "</noparse>";
         }
 
-        private static bool IsInputField(TMP_Text label)
+        private static bool IsEditableInput(TMP_Text label)
         {
             try
             {
-                return label.GetComponentInParent<TMP_InputField>() != null;
+                TMP_InputField field = label.GetComponentInParent<TMP_InputField>();
+                return field != null && field.interactable;
             }
             catch (Exception)
             {

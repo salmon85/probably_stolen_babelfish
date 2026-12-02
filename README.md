@@ -110,6 +110,13 @@ own Harmony build. Run it under Mono, not .NET 8 — Harmony 2.4.2's MonoMod det
 
 ## Changelog
 
+**1.3** — three changes aimed at text that stays untranslated. Only *editable* input fields are skipped
+now, so read-only text areas (a common way to render a scrollable report) get translated. The length
+cap for a single string went from 20k to 60k characters, so a panel holding a whole night's log is no
+longer rejected outright. And a troubleshooting setting, "Log skipped text", writes one line per
+string the mod deliberately leaves alone, with the reason — the fastest way to find out why a specific
+panel is not translated.
+
 **1.2** — stops sending identifiers to the translator. Mod ids and keys (`readable_mod_menu`,
 `local.moduleforge`, `v1.0.5`) are ASCII with no spaces, so with a non-Latin game language they looked
 foreign, were sent with everything else, and came back unchanged into the cache. They are now skipped.

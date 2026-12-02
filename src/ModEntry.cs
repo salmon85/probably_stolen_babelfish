@@ -14,6 +14,8 @@ namespace BabelFish
 
         internal static ConfigEntry<string> TargetLanguage;
 
+        internal static ConfigEntry<bool> Diagnostics;
+
         public void Init(ModManifest manifest)
         {
             Log = new ModLog(manifest);
@@ -30,6 +32,10 @@ namespace BabelFish
                 () => "Target language (auto = game language)",
                 null,
                 () => "Language code to translate into, for example en, zh-CN or ja. Leave as auto to follow the game language. Setting this also means the mod never asks the game for its locale.",
+                false);
+            Diagnostics = config.Define("Diagnostics", false, "Translation",
+                () => "Log skipped text (troubleshooting)",
+                () => "Writes a line to the log for every piece of text the mod decides not to translate, with the reason. Only useful when reporting text that stays untranslated.",
                 false);
         }
 
