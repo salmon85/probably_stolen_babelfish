@@ -1,0 +1,34 @@
+Babel Fish keeps the game readable when half your mods are in another language.
+
+It hooks the two places every UI string passes through and translates the text on the way to the
+screen, so the whole interface is covered rather than just the mod list:
+
+[list]
+[*] mod names and descriptions
+[*] item, perk, tooltip and difficulty text
+[*] network upgrades, popups and the game's own labels
+[/list]
+
+Only text whose writing system does not match the game's language is touched. With an English game,
+Chinese mod text becomes English and the English interface is left alone.
+
+[b]Caching[/b]
+Translations are stored on your machine and reused, so the same string is only sent to Google once.
+Text that changes in a mod update is translated again on its own; the rest keeps coming from the
+cache. The cache is per language, so switching the game language works too.
+
+[b]Settings[/b]
+In the mods window, select Babel Fish and press the gear:
+[list]
+[*] Translate foreign text with Google - on by default
+[*] Leave text fields alone - keeps names and signs you typed untouched
+[*] Target language - auto follows the game language; set en, zh-CN, ja, ... to pin it
+[/list]
+
+[b]Notes[/b]
+[list]
+[*] Rich text markup is preserved; text marked noparse is skipped.
+[*] Translation is display only. Item data, saves, search and mod activation are untouched.
+[*] Machine translation quality applies, and text is translated line by line.
+[*] Uses Google's public translate endpoint, no API key, network access only.
+[/list]

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <RootNamespace>BabelFishTests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GameManaged Condition="'$(GameManaged)' == ''">/home/salmon/.local/share/Steam/steamapps/common/Probably Stolen/Probably Stolen_Data/Managed</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../src/ScriptDetect.cs" />
+    <Compile Include="../../src/RichText.cs" />
+    <Compile Include="../../src/TextChunks.cs" />
+    <Compile Include="../../src/GoogleClient.cs" />
+    <Compile Include="../../src/TranslationCache.cs" />
+    <Compile Include="../../src/TranslationEntry.cs" />
+    <Compile Include="../../src/TranslationBatch.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(GameManaged)/Newtonsoft.Json.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
