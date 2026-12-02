@@ -32,3 +32,11 @@ In the mods window, select Babel Fish and press the gear:
 [*] Machine translation quality applies, and text is translated line by line.
 [*] Uses Google's public translate endpoint, no API key, network access only.
 [/list]
+
+[b]Changelog[/b]
+[list]
+[*] 1.1 - Added support for mods that add in new locales.
+[*] 1.0 - First release.
+[/list]
+
+All code available here: https://github.com/salmon85/probably_stolen_babelfish

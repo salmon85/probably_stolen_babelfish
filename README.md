@@ -110,6 +110,15 @@ own Harmony build. Run it under Mono, not .NET 8 — Harmony 2.4.2's MonoMod det
 
 ## Changelog
 
+**1.1** — added support for mods that add new locales. The target script is now recognised for Greek,
+Armenian, Hebrew, Arabic, Devanagari, Bengali, Gurmukhi, Gujarati, Tamil, Telugu, Kannada, Malayalam,
+Sinhala, Thai, Lao, Myanmar, Georgian, Khmer and Ethiopic, not just Latin/Han/Kana/Hangul/Cyrillic.
+Before this, choosing one of those languages made the mod treat text already in that script as
+foreign: it round-tripped it through Google for nothing and cached the unchanged result. Now that
+text is recognised as already in the target language and left alone, so a locale added by another mod
+works properly and costs nothing. Also added a one-time warning when Google answers with the source
+text unchanged, which is how an unsupported language code shows up.
+
 **1.0** — first release. Everything the interface draws is translated on the way to the text
 component, with a persistent per-language cache keyed by source text.
 

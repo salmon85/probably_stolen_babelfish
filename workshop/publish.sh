@@ -25,9 +25,22 @@ id_file="workshop/publishedfileid"
 publishedfileid="0"
 [ -f "$id_file" ] && publishedfileid=$(tr -d '[:space:]' < "$id_file")
 
-visibility="${VISIBILITY:-2}"
-changenote="${CHANGENOTE:-Babel Fish 1.0}"
+version=$(grep -oP '(?<=<ModVersion>)[^<]+' manifest.xml)
+title="${TITLE:-Babel Fish - Translator}"
+changenote="${CHANGENOTE:-Babel Fish ${version}}"
 description=$(cat workshop/description.txt)
+
+# Never change an existing item's visibility by accident: reuse whatever the item has now.
+if [ -n "${VISIBILITY:-}" ]; then
+	visibility="$VISIBILITY"
+elif [ "$publishedfileid" != "0" ]; then
+	visibility=$(curl -s -X POST "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/" \
+		-d "itemcount=1&publishedfileids[0]=$publishedfileid" \
+		| grep -oE '"visibility":[0-9]+' | head -1 | grep -oE '[0-9]+$')
+	visibility="${visibility:-0}"
+else
+	visibility=2
+fi
 
 cat > "$vdf" <<EOF
 "workshopitem"
@@ -37,7 +50,7 @@ cat > "$vdf" <<EOF
 	"contentfolder"		"$mod_dir"
 	"previewfile"		"$preview"
 	"visibility"		"$visibility"
-	"title"		"Babel Fish"
+	"title"		"$title"
 	"description"		"$description"
 	"changenote"		"$changenote"
 }
@@ -57,7 +70,7 @@ fi
 steamcmd +login "$STEAM_LOGIN" +workshop_build_item "$vdf" +quit 2>&1 | tee "$log"
 
 if [ "$publishedfileid" = "0" ]; then
-	newid=$(grep -oE 'Published file id[^0-9]*[0-9]+' "$log" | tail -1 | grep -oE '[0-9]+$' || true)
+	newid=$(grep -oE '(Published file id|PublishFileID)[^0-9]*[0-9]+' "$log" | tail -1 | grep -oE '[0-9]+$' || true)
 	if [ -n "${newid:-}" ]; then
 		echo "$newid" > "$id_file"
 		echo

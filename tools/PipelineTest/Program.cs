@@ -30,6 +30,19 @@ namespace BabelFishTests
             Check("Target(zh-CN) == Han", ScriptDetect.Target("zh-CN") == Script.Han);
             Check("Target(ja_JP) == Japanese", ScriptDetect.Target("ja_JP") == Script.Japanese);
             Check("Target(ru) == Cyrillic", ScriptDetect.Target("ru") == Script.Cyrillic);
+            Check("Target(el) == Greek", ScriptDetect.Target("el") == Script.Greek);
+            Check("Target(th) == Thai", ScriptDetect.Target("th") == Script.Thai);
+            Check("Target(hi) == Devanagari", ScriptDetect.Target("hi") == Script.Devanagari);
+            Check("Target(ar) == Arabic", ScriptDetect.Target("ar") == Script.Arabic);
+            Check("Target(he) == Hebrew", ScriptDetect.Target("he") == Script.Hebrew);
+            Check("Target(ka) == Georgian", ScriptDetect.Target("ka") == Script.Georgian);
+            Check("Target(my) == Myanmar", ScriptDetect.Target("my") == Script.Myanmar);
+            Check("Target(km) == Khmer", ScriptDetect.Target("km") == Script.Khmer);
+            Check("Target(si) == Sinhala", ScriptDetect.Target("si") == Script.Sinhala);
+            Check("Target(ta) == Tamil", ScriptDetect.Target("ta") == Script.Tamil);
+            Check("Target(hy) == Armenian", ScriptDetect.Target("hy") == Script.Armenian);
+            Check("Target(am) == Ethiopic", ScriptDetect.Target("am") == Script.Ethiopic);
+            Check("Target(es-419) == Latin", ScriptDetect.Target("es-419") == Script.Latin);
 
             Check("english is not foreign", !ScriptDetect.MightBeForeign("Item Details", Script.Latin));
             Check("chinese is foreign", ScriptDetect.MightBeForeign("模组堆叠升级", Script.Latin));
@@ -37,6 +50,28 @@ namespace BabelFishTests
             Check("numbers are not foreign", !ScriptDetect.MightBeForeign("Lv.3 - 1200g", Script.Latin));
             Check("english is foreign for Han", ScriptDetect.MightBeForeign("Item Details", Script.Han));
             Check("chinese is not foreign for Han", !ScriptDetect.MightBeForeign("物品详情", Script.Han));
+
+            // every script the mod recognises: text already in the target script must not be re-sent
+            Check("greek is not foreign for Greek", !ScriptDetect.MightBeForeign("Αναβάθμιση στοίβας", Script.Greek));
+            Check("greek is foreign for Latin", ScriptDetect.MightBeForeign("Αναβάθμιση στοίβας", Script.Latin));
+            Check("thai is not foreign for Thai", !ScriptDetect.MightBeForeign("การอัพเกรดสแต็ก", Script.Thai));
+            Check("thai is foreign for Latin", ScriptDetect.MightBeForeign("การอัพเกรดสแต็ก", Script.Latin));
+            Check("devanagari is not foreign for Devanagari", !ScriptDetect.MightBeForeign("मॉड्यूल स्टैक", Script.Devanagari));
+            Check("bengali is not foreign for Bengali", !ScriptDetect.MightBeForeign("মডিউল স্ট্যাক", Script.Bengali));
+            Check("tamil is not foreign for Tamil", !ScriptDetect.MightBeForeign("தொகுதி அடுக்கு", Script.Tamil));
+            Check("arabic is not foreign for Arabic", !ScriptDetect.MightBeForeign("ترقية حزمة", Script.Arabic));
+            Check("hebrew is not foreign for Hebrew", !ScriptDetect.MightBeForeign("שדרוג ערימה", Script.Hebrew));
+            Check("armenian is not foreign for Armenian", !ScriptDetect.MightBeForeign("մոդուլի կույտ", Script.Armenian));
+            Check("georgian is not foreign for Georgian", !ScriptDetect.MightBeForeign("მოდულის განახლება", Script.Georgian));
+            Check("khmer is not foreign for Khmer", !ScriptDetect.MightBeForeign("ការធ្វើឱ្យប្រសើរ", Script.Khmer));
+            Check("ethiopic is not foreign for Ethiopic", !ScriptDetect.MightBeForeign("ሞጁል ማሻሻያ", Script.Ethiopic));
+            Check("thai+digits is not foreign for Thai", !ScriptDetect.MightBeForeign("15 บาท", Script.Thai));
+            Check("english is foreign for Thai", ScriptDetect.MightBeForeign("Module stack upgrade", Script.Thai));
+            Check("NeedsTranslation(thai, Thai) false", !ScriptDetect.NeedsTranslation("การอัพเกรดสแต็ก", Script.Thai));
+            Check("NeedsTranslation(thai, Latin) true", ScriptDetect.NeedsTranslation("การอัพเกรดสแต็ก", Script.Latin));
+            Check("NeedsTranslation(english, Thai) true", ScriptDetect.NeedsTranslation("Module stack upgrade", Script.Thai));
+            Check("NeedsTranslation(greek, Greek) false", !ScriptDetect.NeedsTranslation("Αναβάθμιση", Script.Greek));
+            Check("NeedsTranslation(greek, Cyrillic) true", ScriptDetect.NeedsTranslation("Αναβάθμιση", Script.Cyrillic));
 
             Check("NeedsTranslation(模组)", ScriptDetect.NeedsTranslation("模组", Script.Latin));
             Check("NeedsTranslation(ab) false", !ScriptDetect.NeedsTranslation("ab", Script.Latin));

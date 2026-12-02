@@ -64,6 +64,8 @@ namespace BabelFish
 
         private bool announcedSave;
 
+        private bool identityWarned;
+
         private int revision;
 
         private int appliedRevision = -1;
@@ -357,6 +359,7 @@ namespace BabelFish
                     }
                     string[] translations = GoogleClient.Parse(request.downloadHandler.text, batch.Sources.Count);
                     cache.Complete(batch, translations);
+                    WarnIfNothingChanged(batch, translations);
                     dirty = true;
                     revision++;
                     ok = true;
@@ -397,6 +400,23 @@ namespace BabelFish
                 nextRequest = now + 60f;
                 Log?.Warning("Could not start translation request: " + ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Google answers an unknown target language with the source text unchanged rather than an error, so every
+        /// string would look "translated" while nothing changes. Say so once instead of leaving the player guessing.
+        /// </summary>
+        private void WarnIfNothingChanged(TranslationBatch completed, string[] translations)
+        {
+            if (identityWarned || completed == null || translations == null) return;
+            if (translations.Length == 0) return;
+            for (int i = 0; i < translations.Length; i++)
+            {
+                if (translations[i] != completed.Sources[i]) return;
+            }
+            identityWarned = true;
+            Log?.Warning("Google returned the text unchanged for '" + targetLanguage +
+                         "'. This language is probably not supported by the translator; showing the original text.");
         }
 
         private void LoadCache()
