@@ -73,6 +73,14 @@ namespace BabelFishTests
             Check("NeedsTranslation(greek, Greek) false", !ScriptDetect.NeedsTranslation("Αναβάθμιση", Script.Greek));
             Check("NeedsTranslation(greek, Cyrillic) true", ScriptDetect.NeedsTranslation("Αναβάθμιση", Script.Cyrillic));
 
+            Check("key-like: mod id", ScriptDetect.IsKeyLike("readable_mod_menu"));
+            Check("key-like: dotted key", ScriptDetect.IsKeyLike("local.moduleforge"));
+            Check("key-like: version", ScriptDetect.IsKeyLike("v1.0.5"));
+            Check("not key-like: prose", !ScriptDetect.IsKeyLike("Module Stack Upgrade"));
+            Check("not key-like: bare word", !ScriptDetect.IsKeyLike("OK"));
+            Check("not key-like: cjk", !ScriptDetect.IsKeyLike("模组"));
+            Check("not key-like: sentence with a name", !ScriptDetect.IsKeyLike("Traded with 黛西."));
+
             Check("NeedsTranslation(模组)", ScriptDetect.NeedsTranslation("模组", Script.Latin));
             Check("NeedsTranslation(ab) false", !ScriptDetect.NeedsTranslation("ab", Script.Latin));
             Check("NeedsTranslation(single han) false", !ScriptDetect.NeedsTranslation("金", Script.Latin));

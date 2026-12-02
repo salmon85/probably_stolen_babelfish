@@ -3,7 +3,7 @@
   <ID>babelfish</ID>
   <Name>Babel Fish</Name>
   <Author>Salmon85</Author>
-  <ModVersion>1.1</ModVersion>
+  <ModVersion>1.2</ModVersion>
   <Description>Translates text wherever it appears in the interface: any string whose writing system does not match the game language is sent to the same public Google endpoint used by "Mod Menu Fixes and Translation", and the translated string is what the UI draws. Covers mod names, descriptions, tooltips, item text, perks, difficulties, network upgrades and the game's own labels. Translations are cached in the mod data folder per language, so unchanged text is only sent once; text that changes in a mod update is a new cache key and is translated again. Rich text markup is preserved and text inside noparse is left alone. Text typed into input fields is skipped by default. Translation is on by default and can be switched off in the mod's settings.</Description>
   <GameVersions />
   <Prerequisites />

@@ -167,6 +167,29 @@ namespace BabelFish
             return false;
         }
 
+        /// <summary>
+        /// Identifiers are not prose: mod ids and keys such as readable_mod_menu or local.moduleforge would
+        /// otherwise be sent to Google whenever the target language uses another script, and come back
+        /// unchanged. No spaces, all ASCII, and at least one underscore or dot marks them as a key.
+        /// </summary>
+        internal static bool IsKeyLike(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            bool keyish = false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c == '_' || c == '.')
+                {
+                    keyish = true;
+                    continue;
+                }
+                if (c == ' ' || c == '\t' || c == '\n' || c == '\r') return false;
+                if (c >= 128) return false;
+            }
+            return keyish;
+        }
+
         /// <summary>True when a text run carries at least two letters and one of them is in a foreign script.</summary>
         internal static bool NeedsTranslation(string text, Script target)
         {

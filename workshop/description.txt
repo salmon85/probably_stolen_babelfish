@@ -35,6 +35,7 @@ In the mods window, select Babel Fish and press the gear:
 
 [b]Changelog[/b]
 [list]
+[*] 1.2 - Mod ids and keys are no longer sent to the translator, and the unsupported language warning waits for repeated batches.
 [*] 1.1 - Added support for mods that add in new locales.
 [*] 1.0 - First release.
 [/list]

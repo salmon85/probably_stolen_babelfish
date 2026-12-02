@@ -110,6 +110,12 @@ own Harmony build. Run it under Mono, not .NET 8 — Harmony 2.4.2's MonoMod det
 
 ## Changelog
 
+**1.2** — stops sending identifiers to the translator. Mod ids and keys (`readable_mod_menu`,
+`local.moduleforge`, `v1.0.5`) are ASCII with no spaces, so with a non-Latin game language they looked
+foreign, were sent with everything else, and came back unchanged into the cache. They are now skipped.
+The "Google returned the text unchanged" warning also waits for three consecutive unchanged batches
+instead of one, because a single batch of names or identifiers is normal.
+
 **1.1** — added support for mods that add new locales. The target script is now recognised for Greek,
 Armenian, Hebrew, Arabic, Devanagari, Bengali, Gurmukhi, Gujarati, Tamil, Telugu, Kannada, Malayalam,
 Sinhala, Thai, Lao, Myanmar, Georgian, Khmer and Ethiopic, not just Latin/Han/Kana/Hangul/Cyrillic.

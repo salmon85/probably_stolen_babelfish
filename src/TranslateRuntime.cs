@@ -66,6 +66,8 @@ namespace BabelFish
 
         private bool identityWarned;
 
+        private int identityBatches;
+
         private int revision;
 
         private int appliedRevision = -1;
@@ -152,6 +154,7 @@ namespace BabelFish
 
             string core = run.Substring(start, end - start);
             if (!ScriptDetect.NeedsTranslation(core, targetScript)) return run;
+            if (ScriptDetect.IsKeyLike(core)) return run;
 
             string translated = TranslateCore(core, flag);
             if (translated == null || translated == core) return run;
@@ -404,16 +407,23 @@ namespace BabelFish
 
         /// <summary>
         /// Google answers an unknown target language with the source text unchanged rather than an error, so every
-        /// string would look "translated" while nothing changes. Say so once instead of leaving the player guessing.
+        /// string would look "translated" while nothing changes. One batch can come back unchanged for innocent
+        /// reasons (identifiers, names, text that is already in the target language), so only say something after
+        /// three batches in a row change nothing.
         /// </summary>
         private void WarnIfNothingChanged(TranslationBatch completed, string[] translations)
         {
-            if (identityWarned || completed == null || translations == null) return;
-            if (translations.Length == 0) return;
+            if (identityWarned || completed == null || translations == null || translations.Length == 0) return;
             for (int i = 0; i < translations.Length; i++)
             {
-                if (translations[i] != completed.Sources[i]) return;
+                if (translations[i] != completed.Sources[i])
+                {
+                    identityBatches = 0;
+                    return;
+                }
             }
+            identityBatches++;
+            if (identityBatches < 3) return;
             identityWarned = true;
             Log?.Warning("Google returned the text unchanged for '" + targetLanguage +
                          "'. This language is probably not supported by the translator; showing the original text.");
