@@ -146,6 +146,7 @@ namespace BabelFish
             if (string.IsNullOrEmpty(value) || value.Length < 2 || value.Length > 60000) return Skip("length", value);
             if (ModEntry.Enabled == null || !ModEntry.Enabled.Value) return Skip("disabled", value);
             if (Time.realtimeSinceStartup < WarmupSeconds) return Skip("warmup", value);
+            if (ScriptDetect.LooksLikePath(value)) return Skip("path", value);
             if (!ScriptDetect.MightBeForeign(value, targetScript)) return Skip("script", value);
             if (ModEntry.SkipInputs != null && ModEntry.SkipInputs.Value && IsEditableInput(label)) return Skip("input", value);
 
@@ -242,12 +243,17 @@ namespace BabelFish
             return text.IndexOf('<') < 0 ? text : "<noparse>" + text + "</noparse>";
         }
 
+        /// <summary>
+        /// Only fields the player can actually type into are skipped. A read-only TMP_InputField is a
+        /// display (a report, a command string, an export path), and its text is worth translating -
+        /// which is why readOnly is checked as well as interactable.
+        /// </summary>
         private static bool IsEditableInput(TMP_Text label)
         {
             try
             {
                 TMP_InputField field = label.GetComponentInParent<TMP_InputField>();
-                return field != null && field.interactable;
+                return field != null && field.interactable && !field.readOnly;
             }
             catch (Exception)
             {

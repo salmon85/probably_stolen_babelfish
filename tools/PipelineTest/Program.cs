@@ -81,6 +81,22 @@ namespace BabelFishTests
             Check("not key-like: cjk", !ScriptDetect.IsKeyLike("模组"));
             Check("not key-like: sentence with a name", !ScriptDetect.IsKeyLike("Traded with 黛西."));
 
+            // ---- paths and URLs are copied, not translated ----
+            Check("windows path", ScriptDetect.LooksLikePath(@"C:\Users\steamuser\design.json"));
+            Check("windows path with forward slashes", ScriptDetect.LooksLikePath("S:/steamapps/workshop/content/4348910"));
+            Check("UNC path", ScriptDetect.LooksLikePath(@"\\nas\share\export.txt"));
+            Check("unix path", ScriptDetect.LooksLikePath("/home/salmon/Documents/notes.md"));
+            Check("bare file name", ScriptDetect.LooksLikePath("design.json"));
+            Check("bare image name", ScriptDetect.LooksLikePath("preview.png"));
+            Check("url", ScriptDetect.LooksLikePath("https://translate.googleapis.com/translate_a/t"));
+            Check("path with trailing zero-width space", ScriptDetect.LooksLikePath("export\\design.json\u200b"));
+            Check("prose with slash is not a path", !ScriptDetect.LooksLikePath("空间站经济 / Station Economy"));
+            Check("measurement is not a path", !ScriptDetect.LooksLikePath("Lv.3 - 1200g"));
+            Check("name with a dot is not a path", !ScriptDetect.LooksLikePath("Mr. Smith"));
+            Check("slash with spaces is not a path", !ScriptDetect.LooksLikePath("/ 描述"));
+            Check("short ratio is not a path", !ScriptDetect.LooksLikePath("a/b"));
+            Check("decimal is not a path", !ScriptDetect.LooksLikePath("3.5 秒"));
+
             Check("NeedsTranslation(模组)", ScriptDetect.NeedsTranslation("模组", Script.Latin));
             Check("NeedsTranslation(ab) false", !ScriptDetect.NeedsTranslation("ab", Script.Latin));
             Check("NeedsTranslation(single han) false", !ScriptDetect.NeedsTranslation("金", Script.Latin));

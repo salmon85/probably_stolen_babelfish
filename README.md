@@ -117,6 +117,14 @@ own Harmony build. Run it under Mono, not .NET 8 — Harmony 2.4.2's MonoMod det
 
 ## Changelog
 
+**1.3.1** — read-only input fields are translated. A `TMP_InputField` with `readOnly` set is how mods
+display a report or a command string (Pa's Mod Manager, Module Forge's export folder), and the old
+guard skipped anything inside an input field, so those stayed untranslated even after the 1.2 change
+that was supposed to cover read-only text areas. The guard now skips a field only when it is both
+interactable and writable. Paths and URLs are never translated: drive paths, UNC paths, Unix paths,
+`file.ext` names and anything containing `://` are passed through untouched, so a copyable export
+folder in a read-only field stays copyable. Placeholders of editable fields remain skipped.
+
 **1.3** — loads again on game 1.0.1.2. That version ships mod scanner v5, which hard-refuses
 `reflection-external` (it no longer even offers the capability for the user to approve), and 1.2
 patched `UnityEngine.GUI` to reach IMGUI panels, so the game refused the mod at load. The IMGUI

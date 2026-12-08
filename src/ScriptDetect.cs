@@ -1,3 +1,5 @@
+using System;
+
 namespace BabelFish
 {
     internal enum Script
@@ -188,6 +190,67 @@ namespace BabelFish
                 if (c >= 128) return false;
             }
             return keyish;
+        }
+
+        /// <summary>
+        /// Paths and URLs are copied, not read: a translated path is broken, and a translated URL is a
+        /// 404. Read-only input fields are exactly where mods show them (Module Forge prints the export
+        /// folder that way), so they have to be recognised before the text reaches the translator.
+        /// </summary>
+        internal static bool LooksLikePath(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            string s = text.Trim().Trim('\u200b', '\u200c', '\u200d', '\ufeff');
+            if (s.Length < 3) return false;
+
+            // Windows separator, UNC prefix, or any drive-letter root.
+            if (s.IndexOf('\\') >= 0) return true;
+            if (s.Length >= 3 && char.IsLetter(s[0]) && s[1] == ':' && (s[2] == '/' || s[2] == '\\')) return true;
+            // A URL: never prose, and its slashes would drag the whole sentence through the splitter.
+            if (s.IndexOf("://", StringComparison.Ordinal) >= 0) return true;
+
+            bool noSpace = true;
+            int slashes = 0;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (c == ' ') { noSpace = false; }
+                else if (c == '/') { slashes++; }
+            }
+
+            // Unix absolute path with at least one segment: /home/user/file. A lone "/ 2" is prose.
+            if (s[0] == '/' && slashes >= 2) return true;
+
+            // Relative path or bare file name: no spaces, and either several separators or a known
+            // extension. Text like "空间站经济 / Station Economy" stays prose because it has spaces.
+            if (noSpace && slashes >= 2) return true;
+            return noSpace && HasKnownFileExtension(s);
+        }
+
+        private static readonly string[] FileExtensions =
+        {
+            "json", "xml", "csv", "txt", "log", "ini", "cfg", "conf", "yaml", "yml", "toml", "md",
+            "png", "jpg", "jpeg", "bmp", "gif", "tga", "dds", "psd", "wav", "ogg", "mp3", "flac",
+            "dll", "exe", "so", "dylib", "bin", "dat", "es3", "zip", "rar", "7z", "unity", "asset",
+            "prefab", "mat", "anim", "controller", "bundle", "pak", "sav", "bak", "lua", "cs", "url", "lnk"
+        };
+
+        private static bool HasKnownFileExtension(string s)
+        {
+            int dot = s.LastIndexOf('.');
+            if (dot <= 0 || dot == s.Length - 1) return false;
+            string ext = s.Substring(dot + 1);
+            if (ext.Length > 7) return false;
+            for (int i = 0; i < ext.Length; i++)
+            {
+                char c = ext[i];
+                if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) return false;
+            }
+            foreach (string known in FileExtensions)
+            {
+                if (string.Equals(ext, known, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
         }
 
         /// <summary>True when a text run carries at least two letters and one of them is in a foreign script.</summary>
