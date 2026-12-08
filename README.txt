@@ -2,11 +2,12 @@ Babel Fish — translation mod for Probably Stolen
 ================================================
 
 What it does
-  Hooks the two places every UI string passes through (TMP_Text.text's setter and
-  TMP_Text.SetText(string, bool)) and replaces any text whose writing system does not match the
-  game language with a Google translation. Because it sits at the text layer, it covers everything
-  drawn by the game's UI: mod names and descriptions, tooltips, item and perk text, difficulties,
-  network upgrades, popups, the mod menu itself and the game's own localized labels.
+  Hooks the places every UI string passes through (TMP_Text.text's setter, TMP_Text.SetText(string,
+  bool) and the formatted SetText(string, float...) overloads) and replaces any text whose writing
+  system does not match the game language with a Google translation. Because it sits at the text
+  layer, it covers everything drawn by the game's UI: mod names and descriptions, tooltips, item and
+  perk text, difficulties, network upgrades, popups, the mod menu itself and the game's own
+  localized labels.
 
   It does not touch item data, saves, mod activation or trust settings — only the string handed to
   the text component.
@@ -41,6 +42,8 @@ Notes
     SelectedLocale getter: that one waits synchronously for addressables, and doing so during boot
     breaks the game's localization for the whole session.
   - Remove the folder to uninstall; deleting it also deletes the cache.
+  - Interfaces a mod draws with IMGUI (GUI.Label and friends) are not translated: the game's mod
+    scanner (v5) refuses any mod that patches an engine type such as UnityEngine.GUI.
 
 Source
   https://github.com/salmon85/probably_stolen_babelfish

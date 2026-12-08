@@ -14,6 +14,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="../../src/ScriptDetect.cs" />
     <Compile Include="../../src/RichText.cs" />
+    <Compile Include="../../src/FormatTokens.cs" />
     <Compile Include="../../src/TextChunks.cs" />
     <Compile Include="../../src/GoogleClient.cs" />
     <Compile Include="../../src/TranslationCache.cs" />

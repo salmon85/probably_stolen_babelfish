@@ -43,4 +43,31 @@ namespace BabelFish
             }
         }
     }
+
+    /// <summary>
+    /// Formatted readouts (scores, money, generated report lines) go through SetText(string, float…),
+    /// which writes the backing array directly and never touches the property. Every shorter numeric
+    /// overload chains into this eight-argument one, so it is the only one that needs patching; the
+    /// `{0}` tokens are preserved by FormatTokens.
+    /// </summary>
+    [HarmonyPatch(typeof(TMP_Text), "SetText", new Type[]
+    {
+        typeof(string), typeof(float), typeof(float), typeof(float), typeof(float),
+        typeof(float), typeof(float), typeof(float), typeof(float)
+    })]
+    internal static class SetTextFormattedPatch
+    {
+        private static void Prefix(TMP_Text __instance, ref string __0)
+        {
+            TranslateRuntime runtime = TranslateRuntime.Instance;
+            if (runtime == null) return;
+            try
+            {
+                __0 = runtime.TranslateFormatted(__instance, __0);
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
 }

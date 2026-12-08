@@ -108,6 +108,29 @@ namespace BabelFishTests
             Check("multiple runs and tags",
                 mixed == "[Steam: ]<b>[模组]</b>[ / 描述]", mixed);
 
+            // ---- TMP SetText(string, float…) format tokens ----
+            Func<string, string> map = s => s.Replace("个模块", "modules").Replace("金币", "gold");
+
+            string token = FormatTokens.Translate("{0} 个模块", map);
+            Check("format token kept verbatim", token == "{0} modules", token);
+
+            string twoTokens = FormatTokens.Translate("{0}/{1}", map);
+            Check("two format tokens kept", twoTokens == "{0}/{1}", twoTokens);
+
+            string precision = FormatTokens.Translate("{0.00} 金币", map);
+            Check("precision token kept", precision == "{0.00} gold", precision);
+
+            string unclosed = FormatTokens.Translate("{0 个模块", map);
+            Check("unclosed brace is not a token",
+                unclosed == "\uFF5B0 modules", unclosed);
+
+            string bracesInTranslation = FormatTokens.Translate("剩余 {0}", s => "x{y}");
+            Check("brace from the translator is escaped",
+                bracesInTranslation == "x\uFF5By\uFF5D{0}", bracesInTranslation);
+
+            string unchangedRun = FormatTokens.Translate("a{b 个模块", s => s);
+            Check("untouched run keeps its brace", unchangedRun == "a{b 个模块", unchangedRun);
+
             // ---- long run chunking ----
             string longText = string.Concat(Enumerable.Repeat("这是一个很长的中文描述。", 200));
             List<string> pieces = TextChunks.Split(longText, 900);

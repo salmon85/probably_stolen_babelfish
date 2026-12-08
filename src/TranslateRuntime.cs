@@ -128,34 +128,34 @@ namespace BabelFish
         /// <summary>Called from the TMP text patches. Returns the text to actually display.</summary>
         internal string Translate(TMP_Text label, string value)
         {
-            return TranslateFor(value, label, false);
+            return TranslateText(label, value, false);
         }
 
         /// <summary>
-        /// Called from the IMGUI patches (GUI.Label/Button/Box). Plain text, so no rich-text reconstruction and
-        /// no waiting list: IMGUI redraws every frame, so a translation that arrives later shows up by itself.
+        /// Called for TMP_Text.SetText(string, float…), which substitutes `{0}`…`{8}` itself. The
+        /// format string is translated a run at a time around those tokens instead of whole.
         /// </summary>
-        internal string TranslateGui(string value)
+        internal string TranslateFormatted(TMP_Text label, string value)
         {
-            return TranslateFor(value, null, true);
+            return TranslateText(label, value, true);
         }
 
-        private string TranslateFor(string value, TMP_Text label, bool plain)
+        private string TranslateText(TMP_Text label, string value, bool formatted)
         {
             if (disposed || !localeKnown) return Skip("not-ready", value);
             if (string.IsNullOrEmpty(value) || value.Length < 2 || value.Length > 60000) return Skip("length", value);
             if (ModEntry.Enabled == null || !ModEntry.Enabled.Value) return Skip("disabled", value);
             if (Time.realtimeSinceStartup < WarmupSeconds) return Skip("warmup", value);
             if (!ScriptDetect.MightBeForeign(value, targetScript)) return Skip("script", value);
-            if (label != null && ModEntry.SkipInputs != null && ModEntry.SkipInputs.Value && IsEditableInput(label)) return Skip("input", value);
+            if (ModEntry.SkipInputs != null && ModEntry.SkipInputs.Value && IsEditableInput(label)) return Skip("input", value);
 
             MissingFlag flag = new MissingFlag();
-            string result = plain
-                ? TranslateRun(value, flag, true)
-                : RichText.Translate(value, run => TranslateRun(run, flag, false));
+            string result = formatted
+                ? RichText.Translate(value, run => FormatTokens.Translate(run, text => TranslateRun(text, flag)))
+                : RichText.Translate(value, run => TranslateRun(run, flag));
             if (flag.Value)
             {
-                if (label != null) Remember(label, value);
+                Remember(label, value);
                 return value;
             }
             return result;
@@ -178,7 +178,7 @@ namespace BabelFish
             return flat.Length <= 90 ? flat : flat.Substring(0, 90) + "...";
         }
 
-        private string TranslateRun(string run, MissingFlag flag, bool plain)
+        private string TranslateRun(string run, MissingFlag flag)
         {
             if (run.Length == 0) return run;
             int start = 0;
@@ -193,13 +193,7 @@ namespace BabelFish
 
             string translated = TranslateCore(core, flag);
             if (translated == null || translated == core) return run;
-            return run.Substring(0, start) + (plain ? Sanitize(translated) : Escape(translated)) + run.Substring(end);
-        }
-
-        /// <summary>IMGUI renders markup literally, so a stray angle bracket is replaced instead of wrapped.</summary>
-        private static string Sanitize(string text)
-        {
-            return text.IndexOf('<') < 0 ? text : text.Replace('<', '\uFF1C');
+            return run.Substring(0, start) + Escape(translated) + run.Substring(end);
         }
 
         private string TranslateCore(string core, MissingFlag flag)

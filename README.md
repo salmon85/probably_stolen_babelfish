@@ -4,12 +4,14 @@ A local mod for **Probably Stolen** that machine-translates the game's interface
 public translation endpoint. Written because the existing translation mods only cover mod names and
 descriptions, which leaves every Chinese item, perk, tooltip and description in the game itself.
 
-The mod hooks the two places text reaches the screen and rewrites the string on the way through:
+The mod hooks the places text reaches the screen and rewrites the string on the way through:
 
 * `TMP_Text.set_text(string)` — the property setter
 * `TMP_Text.SetText(string, bool)` — the overload that writes the backing store directly
+* `TMP_Text.SetText(string, float…)` — the formatted overloads (every shorter one chains into the
+  eight-argument form), used for generated readouts; `{0}` tokens are kept verbatim
 
-`TextMeshProUGUI` does not override the property, so those two methods are a complete choke point for
+`TextMeshProUGUI` does not override the property, so those methods are a complete choke point for
 everything drawn by the game's UI: mod names and descriptions, tooltips, item text, perks,
 difficulties, network upgrades, popups, the mod menu itself and the game's own localized labels.
 Nothing is written to game data — only the string handed to the text component is replaced.
@@ -106,9 +108,23 @@ own Harmony build. Run it under Mono, not .NET 8 — Harmony 2.4.2's MonoMod det
 * Machine translation quality applies; text is translated per run, so context is per line.
 * Translation is displayed, never stored, so search filters and item identities still use the original
   strings.
-* Requires the game's text layer (`TMP_Text`) and Unity IMGUI as they exist in Probably Stolen 1.0.0.16.
+* Requires the game's text layer (`TMP_Text`) as it exists in Probably Stolen 1.0.1.2.
+* Interfaces that a mod draws with IMGUI (`GUI.Label`, `GUI.Button`, `GUI.Box`) are **not** covered.
+  Station Economy's tablet is one. The game's mod scanner (v5) refuses any mod whose Harmony patches
+  target an engine or framework type — `reflection-external` is an unskippable hard flag — so
+  `UnityEngine.GUI` cannot be patched at all. Only `TMPro`, `UnityEngine.UI`,
+  `UnityEngine.EventSystems`, `Febucci` and `DG.Tweening` types may be patch targets.
 
 ## Changelog
+
+**1.3** — loads again on game 1.0.1.2. That version ships mod scanner v5, which hard-refuses
+`reflection-external` (it no longer even offers the capability for the user to approve), and 1.2
+patched `UnityEngine.GUI` to reach IMGUI panels, so the game refused the mod at load. The IMGUI
+patches are gone: translation is back to the TMP text layer, which is untouched by that rule.
+Gained in exchange: `TMP_Text.SetText(string, float…)` is patched too, so generated readouts
+(`{0}`-formatted scores, prices and report lines) are translated with their tokens intact.
+Everything else from 1.2 (read-only text areas, 60k length cap, identifier skipping, skip
+diagnostics) is unchanged.
 
 **1.2** — covers the text that was still getting through.
 
